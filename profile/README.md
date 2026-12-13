@@ -1,3 +1,5 @@
+<!-- Generated from agent-squid/squid README.md. Edit the source there. -->
+
 # 🦑 AgentSquid
 ```
     🦑 AGENT
@@ -8,23 +10,30 @@
    ██████╔╝╚██████╔╝╚██████╔╝██║██████╔╝
    ╚═════╝  ╚══▀▀═╝  ╚═════╝ ╚═╝╚═════╝
 ```
+
 ![AgentSquid](https://raw.githubusercontent.com/agent-squid/agentsquid.ai/main/images/agentsquid-carousel.gif)
+
 ## Quick Start
 
-1. Install at least one supported CLI and check whether you can use it (/login):
+1. Install at least one supported coding harness CLI and check whether you can use it (/login):
 
-| Backend | CLI | Install |
+| Coding harness | CLI | Install |
 |---|---|---|
 | Claude Code | `claude` | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | OpenAI Codex | `codex` | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` |
 | Cursor Agent | `cursor-agent` | `curl -fsS https://cursor.com/install \| bash` |
 | OpenCode | `opencode` | `curl -fsSL https://opencode.ai/install \| bash` |
+| Antigravity | `agy` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
 | Pi | `pi` | `curl -fsSL https://pi.dev/install.sh \| sh` |
+
+Optional: install [Ollama](https://ollama.com) with
+`curl -fsSL https://ollama.com/install.sh | sh` to serve local models.
+Ollama is a model provider used through a compatible coding harness, such as Pi or OpenCode.
 
 2. Install and run AgentSquid!
 
 ```bash
-curl -fsSL https://agentsquid.ai/install.sh | sh 
+curl -fsSL https://agentsquid.ai/install.sh | bash
 ```
 
 3. Open in your browser:
@@ -37,9 +46,23 @@ Create agents in the UI. An agent is a named config:
 agent name (@agent) = harness (Claude Code) + provider (Claude) + model (claude-sonnet-5) + working directory (CLAUDE.md, etc.)
 ```
 
-**Your Local Coding Agents, Unified**
+For **Antigravity (`agy`)**, run `/login agy` in Squid chat and choose an
+authentication method in the AGY setup panel. Send a prompt with
+`#project@agy` if Squid seeded the agent, or create an agent with the
+**Antigravity** harness and use its name. See the
+[Antigravity setup guide](https://github.com/agent-squid/squid/blob/main/docs/antigravity-harness.md) for dedicated profiles.
 
-Agent-Squid is a **meta harness orchestrator** which lets you run Claude Code, OpenAI Codex, Cursor Agent, OpenCode, Pi **coding agents** with **multiple providers**, such as, Claude, GPT, Cursor, OpenCode, NVIDIA, DeepSeek, local LLMs via **one browser UI**. Your agents still run on your own machine, with your repo, shell tools, credentials, and native CLI sessions. Squid gives those sessions names, history, queues, controls, and phone/tablet access.
+## The Squid Manifesto: EVERY. TOKEN. COUNTS!
+
+* COUNT every token, every prompt!
+* UNIFY your subscriptions, free tiers, and local models into one workplace.
+* SHARE context explicitly across models, topics, sessions; clear sessions without fear!
+* PARALLELIZE your prompts, no more waiting!
+* INVOKE other agents only when you need it; #code@agent>@review!
+
+## Your Local Coding Agents, Unified
+
+Agent-Squid is a **meta harness orchestrator** which lets you run Claude Code, OpenAI Codex, Cursor Agent, OpenCode, Pi, Antigravity **coding agents** with **multiple providers**, such as, Claude, GPT, Cursor, OpenCode, NVIDIA, DeepSeek, local LLMs via **one browser UI**. Your agents still run on your own machine, with your repo, shell tools, credentials, and native CLI sessions. Squid gives those sessions names, history, queues, controls, and phone/tablet access.
 
 Use it when your workflow has become a wall of unnamed terminal tabs or you need to use multiple coding agents; a couple of $20 agents alongside a free coding agent.
 
@@ -48,6 +71,7 @@ Use it when your workflow has become a wall of unnamed terminal tabs or you need
 #launch@codex! review the diff for regressions
 #bug@cursor reproduce the auth failure
 #ops@opencode summarize the incident notes
+#research@pi compare the implementation options
 ```
 NOTE: These topics are sticky. Once you are in the topic, no need to type it. :)
 
@@ -85,6 +109,16 @@ Topics and agents are not a rigid setup step. You can create a new `#topic` the 
 - **Per-prompt usage:** every completed prompt can show input, output, cache, reasoning, cost, duration, and quota signals when the backend exposes them.
 - **Phone/tablet access:** lie on the couch while your local machine keeps coding.
 
+## Scheduled work
+
+With worktree isolation enabled, ask an agent to schedule a local prompt or an ordered sequence for a specific time. The agent can use `schedule_create` through `agentsquid mcp`, or use `agentsquid schedule create` with the JSON input below. `agentsquid watch` is an alias for `agentsquid schedule`.
+
+```json
+{"request_key":"morning-check","run_at":"2030-04-01T09:00:00-07:00","mode":"isolated","prompt":"Check the local test results and summarize any failures"}
+```
+
+Squid starts the work once the scheduled time has arrived and the requesting turn has succeeded and synced. The schedule uses that turn’s topic, agent, repository scope, and durable sequence. Use the continuation list, show, and cancel tools to manage it. Legacy event watches and their external probes are disabled. Existing watch records stay in the database and do not become time-based schedules.
+
 ## Basic Usage
 
 | Syntax | Meaning |
@@ -109,28 +143,128 @@ While an agent is running, Squid shows progress in a thought bubble instead of l
 
 After completion, the response carries usage metadata. Instead of guessing what a turn cost, you can inspect tokens, cache reads/writes, reasoning tokens where available, duration, cost, and quota deltas. The analytics view rolls this up by time, topic, and agent so you can see which lanes are expensive and which models are doing the most work.
 
+### Use two Codex subscriptions
+
+Add a second Codex provider to the existing `providers:` section of
+`squid.yaml`. For example:
+
+```yaml
+cope:
+  label: Codex Personal
+  auth: {type: subscription, dedicated_login: true}
+  supported_apis: [/v1/responses]
+```
+
+Create a Codex agent using `cope` and **User Home**. Select that agent in
+chat and run `/login`. If your agent is named `cope`, you can type
+`#default@cope /login` to target it directly. Squid keeps its Codex login and
+sessions in
+`~/.squid/provider-homes/cope/.codex/`. The existing `openai` provider
+continues to use the host login. See [ADR-0058](https://github.com/agent-squid/squid/blob/main/docs/decisions/0058-persistent-credential-profiles.md).
+
+### Use two Claude subscriptions
+
+Add a second native Claude provider under `providers:` in `squid.yaml`.
+
+```yaml
+clape:
+  label: Claude Personal
+  auth: {type: subscription, dedicated_login: true}
+  supported_apis: [/v1/messages]
+```
+
+Assign `clape` to a Claude Code agent using **User Home**. Select that
+agent in chat and run `/login`. Squid derives that provider's
+`CLAUDE_CONFIG_DIR` and uses the one-shot Claude runner. On macOS, dedicated
+Claude logins support fresh manual turns. On Linux, resume and automation
+require the same verified credential.
+[ADR-0059](https://github.com/agent-squid/squid/blob/main/docs/decisions/0059-dedicated-claude-subscription-providers.md)
+
 ## Couch Coding With Tailscale
 
 Squid is most useful when your local machine can keep working while you are away from the desk.
 
 Tailscale is a good fit for this. Its Personal plan is free for non-commercial personal use, and it creates a private WireGuard-based network across your own devices. Your phone, tablet, laptop, Mac mini, and workstation can talk inside the tailnet without opening a public port.
 
-Squid always binds to `127.0.0.1`, it never exposes itself directly on the network. `bin/start.sh` automatically configures Tailscale’s HTTPS proxy if Tailscale is installed:
+Squid always binds to `127.0.0.1`, it never exposes itself directly on the network. Starting squid automatically configures two `tailscale serve` rules if Tailscale is installed, and prints both URLs to the console:
 
 ```bash
-bin/start.sh   # configures tailscale serve automatically
+agentsquid start   # run in the background and configure tailscale serve
+agentsquid         # run in the foreground for debugging
 ```
-
-Type `/remote` in the chat to get a QR code with the full HTTPS URL and your
-token already included — point your phone camera at it to open squid in one tap:
 
 ```text
-https://<machine-name>.<tailnet>.ts.net/?token=<your-token>
+agentsquid is up -> http://127.0.0.1:8000
+  https://<machine-name>.<tailnet>.ts.net/
 ```
 
-The full domain is required — the short hostname alone (`https://<machine-name>/`)
-won't work because Tailscale's TLS cert is scoped to `*.ts.net` and browsers
-enforce an exact match.
+For remote browsing, use the full HTTPS hostname on the default port
+(443). Enable [MagicDNS](https://tailscale.com/kb/1081/magicdns) on your
+tailnet so the hostname resolves. The Tailscale certificate covers the
+full hostname. Squid may also print a raw Tailscale HTTP URL from its
+legacy TCP forward. Browser pairing and dashboard access require HTTPS
+or a localhost URL through an SSH tunnel.
+
+### Pair a browser
+
+1. Open the pairing link printed by Squid at startup in a browser on the host.
+   Each link works once and expires after five minutes. To get a fresh link, run
+   `agentsquid pair-browser` as the same OS user who runs Squid. The resulting
+   browser session lasts up to 30 days.
+2. To pair a phone or tablet, connect it to your tailnet. In the paired
+   browser, type `/remote`, select **Tailscale**, and click **Generate pairing
+   QR**. Scan the QR and open the resulting HTTPS link on the new device.
+   You can also use **Copy link**. Treat the link as a credential until it
+   is used or expires.
+
+If all browser sessions expire while you are away, SSH in as the Squid OS
+user and forward the Squid port. For example, if Squid listens on port 7010:
+
+```sh
+ssh -L 127.0.0.1:7010:127.0.0.1:7010 user@host
+# In the SSH session:
+agentsquid pair-browser
+```
+
+Keep SSH connected while opening the printed localhost link on your
+computer. The new session belongs to that localhost URL. Use `/remote`
+from that session to pair a browser at the Tailscale HTTPS URL. Substitute
+your configured Squid port in both positions if it differs.
+
+### Reaching other local services over the tailnet too
+
+If this machine also runs other local servers — an [Ollama](https://ollama.com)
+or oMLX instance for local model inference, for example — you can give each
+of them the same one-tap, no-VPN-on-the-client remote access squid gets,
+from your phone or any other device on the tailnet, without setting up
+anything beyond Tailscale itself. `tailscale serve` supports multiple
+concurrent rules at different ports on the same node, so this doesn't touch
+or compete with squid's own rule at 443 — each service gets its own port.
+
+**Example — Ollama**, which listens on `11434` by default:
+
+```bash
+ollama serve                                            # already running as a background service after install, usually
+tailscale serve --bg --https=11434 127.0.0.1:11434
+```
+
+Now `https://<machine-name>.<tailnet>.ts.net:11434/` reaches Ollama's API
+from any device on the tailnet, same as squid's URL reaches squid.
+
+The pattern is the same for any other local server — substitute whatever
+port it actually listens on:
+
+```bash
+tailscale serve --bg --https=<their-port> 127.0.0.1:<their-port>
+```
+
+```text
+https://<machine-name>.<tailnet>.ts.net:<their-port>/
+```
+
+Useful for hitting a local model server from your phone or another machine
+on the tailnet without exposing it to the public internet or opening a
+router port.
 
 ## How Squid Is Different
 
@@ -138,7 +272,7 @@ Squid is not another general AI chat app. Open WebUI and LibreChat are broad sel
 
 Squid is narrower: it controls real local coding-agent CLIs and preserves their session behavior.
 
-Most chat UIs send messages to a model API and render text back. Even when they support tools or agents, the chat app is usually the runtime. Squid is different: the runtime is still the local CLI agent. Claude Code, Codex, Cursor Agent, OpenCode are the process doing the work on your machine. Squid is the interactive control layer around those processes.
+Most chat UIs send messages to a model API and render text back. Even when they support tools or agents, the chat app is usually the runtime. Squid is different: the runtime is still the local CLI agent. Claude Code, Codex, Cursor Agent, OpenCode, Pi, and Antigravity are the process doing the work on your machine. Squid is the interactive control layer around those processes.
 
 That difference matters:
 
@@ -147,7 +281,7 @@ That difference matters:
 - **Process ownership:** Squid can show live processes, kill the exact running job, drain queued jobs, and recover after disconnects.
 - **Topic and agent lanes:** `#topic@agent` is closer to a named terminal workspace than a chat room. You can easily filter it to look like a chat room.
 - **Progress while work happens:** the thought bubble surfaces status, queued state, tool activity, and partial output before the final answer lands.
-- **UI plus command control:** click to stop a specific run, or type commands like `/stop`, `/stopall`, `/clear`, `/compact`, and `/filter`.
+- **UI plus command control:** click to stop a specific run, or type commands like `/stop`, `/stopall`, `/clear`, and `/filter`.
 - **Analytics attached to real work:** token usage is tied to each prompt and can be rolled up by topic, agent, or time.
 - **Built-in context experiments:** compare a native resumed session against an adhoc turn with only selected recent context.
 - **Local machine as the backend:** your Mac mini or workstation stays the execution environment, so the agent has the same filesystem, shell, credentials, and installed tools it would have in a terminal.
@@ -155,7 +289,7 @@ That difference matters:
 | Category | Examples | Squid's difference |
 |---|---|---|
 | Self-hosted AI chat | Open WebUI, LibreChat | Squid runs local CLI coding agents instead of replacing them with a provider chat UI. |
-| Single-agent CLIs | Claude Code, Codex CLI, Cursor Agent, OpenCode | Squid gives them shared browser/mobile UI, topics, queues, history, controls, and analytics. |
+| Single-agent CLIs | Claude Code, Codex CLI, Cursor Agent, OpenCode, Pi, Antigravity | Squid gives them shared browser/mobile UI, topics, queues, history, controls, and analytics. |
 | IDE agents | Cursor, Cline, VS Code Copilot | Squid is editor-agnostic and works even when the IDE is not open. |
 | Terminal pair programmers | Aider, OpenCode | Squid is an orchestration layer, not a coding engine. |
 
@@ -166,7 +300,7 @@ Use the agent directly when one terminal is enough. Use Squid when you want seve
 ```text
 Browser / phone / tablet
         |
-        | HTTP + SSE
+        | WebSocket (/ws/v1, versioned protocol) + HTTP
         v
 FastAPI Squid server
         |
@@ -178,10 +312,12 @@ FastAPI Squid server
               +-- ephemeral worker per adhoc ! turn
         |
         +-- local CLI subprocesses
-              claude / codex / cursor-agent / opencode
+              claude / codex / cursor-agent / opencode / pi / agy
 ```
 
 The CLI owns the real conversation context. Squid stores history, stats, topics, active session IDs, cwd locks, and UI state needed to make the workflow manageable. Session turns use native resume. Adhoc turns build an explicit limited-context prompt, which makes the two modes easy to compare.
+
+Live updates (streamed responses, queue/process state, multi-device sync) run over one versioned WebSocket protocol by default. Bounded HTTP requests still handle static assets, auth, history/search, and config. The older SSE transport is still available (`realtime.transport: sse` in `squid.yaml`, or `auto` to let the client fall back) and shares the same underlying event producers, but it's a legacy path being phased out as WebSocket reaches full parity.
 
 ## Good Fit
 
@@ -200,3 +336,8 @@ It may be overkill if:
 - You only ever use one agent in one terminal.
 - You want a hosted team chat product.
 - You want Squid to be the coding agent itself.
+
+## Releasing
+
+See the [RC and stable release runbook](https://github.com/agent-squid/squid/blob/main/docs/release.md) for release preparation,
+feature notes, publication lanes, and completion checks.
